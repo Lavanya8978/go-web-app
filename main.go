@@ -3,36 +3,53 @@ package main
 import (
 	"log"
 	"net/http"
+	"path/filepath"
+	"runtime"
 )
 
+func staticFilePath(name string) string {
+	_, currentFile, _, ok := runtime.Caller(0)
+	if !ok {
+		return filepath.Join("static", name)
+	}
+
+	return filepath.Join(filepath.Dir(currentFile), "static", name)
+}
+
 func homePage(w http.ResponseWriter, r *http.Request) {
-	// Render the home html page from static folder
-	http.ServeFile(w, r, "static/home.html")
+	// Render the home html page from the static folder
+	http.ServeFile(w, r, staticFilePath("home.html"))
 }
 
 func coursePage(w http.ResponseWriter, r *http.Request) {
 	// Render the course html page
-	http.ServeFile(w, r, "static/courses.html")
+	http.ServeFile(w, r, staticFilePath("courses.html"))
 }
 
 func aboutPage(w http.ResponseWriter, r *http.Request) {
 	// Render the about html page
-	http.ServeFile(w, r, "static/about.html")
+	http.ServeFile(w, r, staticFilePath("about.html"))
 }
 
 func contactPage(w http.ResponseWriter, r *http.Request) {
 	// Render the contact html page
-	http.ServeFile(w, r, "static/contact.html")
+	http.ServeFile(w, r, staticFilePath("contact.html"))
+}
+
+func registerRoutes(mux *http.ServeMux) {
+	mux.HandleFunc("/", homePage)
+	mux.HandleFunc("/home", homePage)
+	mux.HandleFunc("/courses", coursePage)
+	mux.HandleFunc("/about", aboutPage)
+	mux.HandleFunc("/contact", contactPage)
 }
 
 func main() {
+	mux := http.NewServeMux()
+	registerRoutes(mux)
 
-	http.HandleFunc("/home", homePage)
-	http.HandleFunc("/courses", coursePage)
-	http.HandleFunc("/about", aboutPage)
-	http.HandleFunc("/contact", contactPage)
-
-	err := http.ListenAndServe("0.0.0.0:8080", nil)
+	log.Println("Server listening on http://0.0.0.0:8080")
+	err := http.ListenAndServe("0.0.0.0:8080", mux)
 	if err != nil {
 		log.Fatal(err)
 	}

@@ -31,3 +31,17 @@ func TestMain(t *testing.T) {
 			contentType, expected)
 	}
 }
+
+func TestRootRouteServesHomePage(t *testing.T) {
+	mux := http.NewServeMux()
+	registerRoutes(mux)
+
+	req := httptest.NewRequest(http.MethodGet, "/", nil)
+	rr := httptest.NewRecorder()
+
+	mux.ServeHTTP(rr, req)
+
+	if rr.Code != http.StatusOK {
+		t.Fatalf("root route returned wrong status code: got %v want %v", rr.Code, http.StatusOK)
+	}
+}
