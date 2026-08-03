@@ -5,6 +5,8 @@ package main
 import (
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -43,5 +45,36 @@ func TestRootRouteServesHomePage(t *testing.T) {
 
 	if rr.Code != http.StatusOK {
 		t.Fatalf("root route returned wrong status code: got %v want %v", rr.Code, http.StatusOK)
+	}
+}
+
+func TestStaticFilePathUsesWorkingDirectory(t *testing.T) {
+	tempDir := t.TempDir()
+	staticDir := filepath.Join(tempDir, "static")
+	if err := os.MkdirAll(staticDir, 0o755); err != nil {
+		t.Fatalf("create static dir: %v", err)
+	}
+
+	filePath := filepath.Join(staticDir, "home.html")
+	if err := os.WriteFile(filePath, []byte("<html></html>"), 0o644); err != nil {
+		t.Fatalf("write static file: %v", err)
+	}
+
+	cwd, err := os.Getwd()
+	if err != nil {
+		t.Fatalf("get cwd: %v", err)
+	}
+	if err := os.Chdir(tempDir); err != nil {
+		t.Fatalf("change cwd: %v", err)
+	}
+	defer func() {
+		if err := os.Chdir(cwd); err != nil {
+			t.Fatalf("restore cwd: %v", err)
+		}
+	}()
+
+	got := staticFilePath("home.html")
+	if got != filePath {
+		t.Fatalf("staticFilePath() = %q, want %q", got, filePath)
 	}
 }
