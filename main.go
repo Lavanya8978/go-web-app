@@ -36,12 +36,18 @@ func contactPage(w http.ResponseWriter, r *http.Request) {
 	http.ServeFile(w, r, staticFilePath("contact.html"))
 }
 
+func healthzPage(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write([]byte("ok"))
+}
+
 func registerRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("/", homePage)
 	mux.HandleFunc("/home", homePage)
 	mux.HandleFunc("/courses", coursePage)
 	mux.HandleFunc("/about", aboutPage)
 	mux.HandleFunc("/contact", contactPage)
+	mux.HandleFunc("/healthz", healthzPage)
 }
 
 func main() {
