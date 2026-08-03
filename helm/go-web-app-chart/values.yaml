@@ -8,7 +8,7 @@ image:
   repository: lavanyaega/go-web-app
   pullPolicy: IfNotPresent
   # Overrides the image tag whose default is the chart appVersion.
-  tag: "30805035503"
+  tag: "30806689135"
 
 ingress:
   enabled: false
