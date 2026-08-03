@@ -3,17 +3,30 @@ package main
 import (
 	"log"
 	"net/http"
+	"os"
 	"path/filepath"
-	"runtime"
 )
 
 func staticFilePath(name string) string {
-	_, currentFile, _, ok := runtime.Caller(0)
-	if !ok {
-		return filepath.Join("static", name)
+	var candidates []string
+
+	if cwd, err := os.Getwd(); err == nil {
+		candidates = append(candidates, filepath.Join(cwd, "static", name))
 	}
 
-	return filepath.Join(filepath.Dir(currentFile), "static", name)
+	candidates = append(candidates, filepath.Join("static", name))
+
+	if exePath, err := os.Executable(); err == nil {
+		candidates = append(candidates, filepath.Join(filepath.Dir(exePath), "static", name))
+	}
+
+	for _, candidate := range candidates {
+		if _, err := os.Stat(candidate); err == nil {
+			return candidate
+		}
+	}
+
+	return filepath.Join("static", name)
 }
 
 func homePage(w http.ResponseWriter, r *http.Request) {
